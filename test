@@ -1,0 +1,169 @@
+kotlin
+
+package com.example.pythagoreancalculator
+
+import android.os.Bundle
+import android.widget.Button
+import android.widget.EditText
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import kotlin.math.pow
+import kotlin.math.sqrt
+
+class MainActivity : AppCompatActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        val etSideA = findViewById<EditText>(R.id.et_side_a)
+        val etSideB = findViewById<EditText>(R.id.et_side_b)
+        val etSideC = findViewById<EditText>(R.id.et_side_c)
+
+        val btnCalcHypotenuse = findViewById<Button>(R.id.btn_calc_hypotenuse)
+        val btnCalcLeg = findViewById<Button>(R.id.btn_calc_leg)
+        val btnCheckTriangle = findViewById<Button>(R.id.btn_check_triangle)
+        val tvResult = findViewById<TextView>(R.id.tv_result)
+
+        // Calculate Hypotenuse (c = sqrt(a² + b²))
+        btnCalcHypotenuse.setOnClickListener {
+            val a = etSideA.text.toString().toDoubleOrNull()
+            val b = etSideB.text.toString().toDoubleOrNull()
+
+            if (a != null && b != null && a > 0 && b > 0) {
+                val c = sqrt(a.pow(2) + b.pow(2))
+                tvResult.text = "Hypotenuse (c) = %.4f".format(c)
+                etSideC.setText("%.4f".format(c))
+            } else {
+                Toast.makeText(this, "Enter valid positive values for A and B", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // Calculate missing leg (example: if b and c known, find a)
+        btnCalcLeg.setOnClickListener {
+            val a = etSideA.text.toString().toDoubleOrNull()
+            val b = etSideB.text.toString().toDoubleOrNull()
+            val c = etSideC.text.toString().toDoubleOrNull()
+
+            if (c != null && c > 0) {
+                if (a != null && a > 0) {
+                    val missingB = sqrt(c.pow(2) - a.pow(2))
+                    if (missingB > 0) {
+                        tvResult.text = "Side B = %.4f".format(missingB)
+                        etSideB.setText("%.4f".format(missingB))
+                    } else Toast.makeText(this, "Invalid values (c must be > a)", Toast.LENGTH_SHORT).show()
+                } else if (b != null && b > 0) {
+                    val missingA = sqrt(c.pow(2) - b.pow(2))
+                    if (missingA > 0) {
+                        tvResult.text = "Side A = %.4f".format(missingA)
+                        etSideA.setText("%.4f".format(missingA))
+                    } else Toast.makeText(this, "Invalid values", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "Enter C + one other side", Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                Toast.makeText(this, "Enter hypotenuse C", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // Check if it's a right triangle
+        btnCheckTriangle.setOnClickListener {
+            val a = etSideA.text.toString().toDoubleOrNull()
+            val b = etSideB.text.toString().toDoubleOrNull()
+            val c = etSideC.text.toString().toDoubleOrNull()
+
+            if (a != null && b != null && c != null && a > 0 && b > 0 && c > 0) {
+                val left = a.pow(2) + b.pow(2)
+                val right = c.pow(2)
+                val tolerance = 0.0001
+
+                if (Math.abs(left - right) < tolerance) {
+                    tvResult.text = "✓ Yes, it is a right triangle!"
+                    tvResult.setTextColor(getColor(android.R.color.holo_green_dark))
+                } else {
+                    tvResult.text = "✗ Not a right triangle."
+                    tvResult.setTextColor(getColor(android.R.color.holo_red_dark))
+                }
+            } else {
+                Toast.makeText(this, "Enter all three sides", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+}
+
+3. res/layout/activity_main.xmlxml
+
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Pythagorean Theorem"
+        android:textSize="28sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="a² + b² = c²"
+        android:textSize="20sp"
+        android:layout_marginBottom="24dp" />
+
+    <EditText
+        android:id="@+id/et_side_a"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Side A (leg)"
+        android:inputType="numberDecimal" />
+
+    <EditText
+        android:id="@+id/et_side_b"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Side B (leg)"
+        android:inputType="numberDecimal" />
+
+    <EditText
+        android:id="@+id/et_side_c"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Side C (hypotenuse)"
+        android:inputType="numberDecimal" />
+
+    <Button
+        android:id="@+id/btn_calc_hypotenuse"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Calculate Hypotenuse (c)"
+        android:layout_marginTop="16dp" />
+
+    <Button
+        android:id="@+id/btn_calc_leg"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Calculate Missing Leg" />
+
+    <Button
+        android:id="@+id/btn_check_triangle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Check if Right Triangle" />
+
+    <TextView
+        android:id="@+id/tv_result"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginTop="24dp"
+        android:padding="12dp"
+        android:background="#EEEEEE" />
+
+</LinearLayout>
+
